@@ -7,8 +7,6 @@ use std::hash::Hash;
 
 const INPUT: &str = include_str!("input.txt");
 
-type Int = usize;
-
 const EXAMPLE: &str = "
 [.##.] (3) (1,3) (2) (2,3) (0,2) (0,1) {3,5,4,7}
 [...#.] (0,2,3,4) (2,3) (0,4) (0,1,2) (1,2,3,4) {7,5,12,7,2}
@@ -23,8 +21,10 @@ const EXAMPLE: &str = "
 
 // So, the fewest button presses required to correctly configure the indicator lights on all of the machines is 2 + 3 + 2 = 7.
 
+type Int = usize;
+
 fn main() {
-    println!("Part 1: {:?}", solve(Part::Part1, EXAMPLE));
+    println!("Part 1: {:?}", solve(Part::Part1, INPUT));
     // println!("Part 2: {:?}", solve(Part::Part2, EXAMPLE));
 }
 
@@ -86,28 +86,28 @@ fn solve(part: Part, str: &str) -> Int {
             )
         })
         .collect_vec();
-    // dbg!(&parsed);
-    // println!("{:?}", &parsed);
 
-    // println!("{:?}", &seqs);
+    const MAX: usize = 20;
 
-    // println!("{:?}", eval_seq(2, &vec![vec![0], vec![0, 1]]));
-    // println!("{:?}", eval_seq(2, &vec![vec![1], vec![0, 1]]));
+    let res = parsed
+        .iter()
+        .map(|p| {
+            (1..=MAX)
+                .flat_map(|k| p.1.iter().combinations_with_replacement(k))
+                .find(|&seq| eval_seq_for_lights(p.0.len(), &seq) == p.0)
+                .unwrap()
+        })
+        .collect_vec();
 
-    let res_one = (1..10)
-        .flat_map(|k| parsed[0].1.iter().combinations_with_replacement(k))
-        // .collect_vec()
-        // .iter()
-        .find(|seq| eval_seq(parsed[0].0.len(), seq) == parsed[0].0)
-        .unwrap();
-    println!("{:?}", &res_one);
-    println!("{:?}", &res_one.len());
+    for r in &res {
+        println!("{:?}", &r);
+        println!("{:?}", &r.len());
+    }
 
-    //
-    0
+    res.iter().map(|r| r.len()).sum()
 }
 
-fn eval_seq(num_lights: Int, seq: &Vec<&Vec<Int>>) -> Vec<bool> {
+fn eval_seq_for_lights(num_lights: Int, seq: &Vec<Vec<Int>>) -> Vec<bool> {
     seq.iter()
         .fold(vec![false; num_lights], |machine, buttons| {
             machine
@@ -131,10 +131,22 @@ mod test {
 
     #[rstest]
     #[case::part1_example(Part::Part1, EXAMPLE, 7)]
-    // #[case::part1_input(Part::Part1, INPUT, 4743645488)]
+    #[case::part1_input(Part::Part1, INPUT, 457)]
     // #[case::part2_example(Part::Part2, EXAMPLE, 24)]
     // #[case::part2_input(Part::Part2, INPUT, )]
     fn solves_correctly(#[case] part: Part, #[case] data: &str, #[case] expected: Int) {
         assert_eq!(solve(part, data), expected);
     }
+    #[rstest]
+    #[case(2, &vec![vec![0], vec![0, 1]], vec![true,true])]
+    #[case(2, &vec![vec![1], vec![0, 1]], vec![true,true])]
+    fn test_eval_seq_for_lights(
+        #[case] num_lights: Int,
+        #[case] seq: &Vec<Vec<Int>>,
+        #[case] expected: Vec<bool>,
+    ) {
+        assert_eq!(eval_seq_for_lights(num_lights, seq), expected);
+    }
+
+    // println!("{:?}", eval_seq_for_lights(2, &vec![vec![1], vec![0, 1]]));
 }
