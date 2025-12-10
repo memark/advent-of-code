@@ -15,6 +15,14 @@ const EXAMPLE: &str = "
 [.###.#] (0,1,2,3,4) (0,3,4) (0,1,2,4,5) (1,2) {10,11,11,5,10,5}
 ";
 
+// However, the fewest button presses required is 2. One way to do this is by pressing the last two buttons ((0,2) and (0,1)) once each.
+
+// One way to achieve this is by pressing the last three buttons ((0,4), (0,1,2), and (1,2,3,4)) once each.
+
+// The fewest presses required to correctly configure it is 2; one way to do this is by pressing buttons (0,3,4) and (0,1,2,4,5) once each.
+
+// So, the fewest button presses required to correctly configure the indicator lights on all of the machines is 2 + 3 + 2 = 7.
+
 fn main() {
     println!("Part 1: {:?}", solve(Part::Part1, EXAMPLE));
     // println!("Part 2: {:?}", solve(Part::Part2, EXAMPLE));
@@ -37,24 +45,50 @@ pub trait MyItertools: Iterator {
 
 impl<I: Iterator> MyItertools for I {}
 
-#[derive(Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Clone, Copy)]
-struct Pos(Int, Int);
-
-impl Pos {
-    fn new((a, b): (Int, Int)) -> Self {
-        Self(a, b)
-    }
-
-    fn area_with(&self, other: Self) -> Int {
-        ((self.0 - other.0).abs() + 1) * ((self.1 - other.1).abs() + 1)
-    }
-}
-
 fn solve(part: Part, str: &str) -> Int {
-    match part {
-        Part::Part1 => 0,
-        Part::Part2 => 0,
-    }
+    // match part {
+    //     Part::Part1 => 0,
+    //     Part::Part2 => 0,
+    // }
+
+    let groups = str
+        .trim()
+        .lines()
+        .map(|l| {
+            l.split_once(' ')
+                .map(|(start, rest)| {
+                    rest.rsplit_once(' ')
+                        .map(|(mid, end)| (start, mid, end))
+                        .unwrap()
+                })
+                .unwrap()
+        })
+        .collect_vec();
+    dbg!(&groups);
+
+    let parsed = groups
+        .iter()
+        .map(|(start, mid, _)| {
+            (
+                start
+                    .trim_matches(['[', ']'])
+                    .chars()
+                    .map(|c| c == '#')
+                    .collect_vec(),
+                mid.split(' ')
+                    .map(|s| {
+                        s.trim_matches(['(', ')'])
+                            .split(',')
+                            .map(|n| n.parse::<Int>().unwrap())
+                            .collect_vec()
+                    })
+                    .collect_vec(),
+            )
+        })
+        .collect_vec();
+    dbg!(&parsed);
+
+    0
 }
 
 #[cfg(test)]
@@ -65,7 +99,7 @@ mod test {
     use rstest::rstest;
 
     #[rstest]
-    #[case::part1_example(Part::Part1, EXAMPLE, 50)]
+    #[case::part1_example(Part::Part1, EXAMPLE, 7)]
     // #[case::part1_input(Part::Part1, INPUT, 4743645488)]
     // #[case::part2_example(Part::Part2, EXAMPLE, 24)]
     // #[case::part2_input(Part::Part2, INPUT, )]
