@@ -39,6 +39,10 @@ path = "src/day-08/main.rs"
 name = "day-09"
 path = "src/day-09/main.rs"
 
+[[bin]]
+name = "day-10"
+path = "src/day-10/main.rs"
+
 [dependencies]
 itertools = "0.14.0"
 pathfinding = "4.14.0"
