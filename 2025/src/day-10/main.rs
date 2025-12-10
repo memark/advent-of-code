@@ -1,4 +1,4 @@
-#![allow(unused, clippy::needless_return)]
+#![allow(unused, clippy::needless_return, clippy::ptr_arg)]
 
 use itertools::Itertools;
 use pathfinding::prelude::count_paths;
@@ -7,7 +7,7 @@ use std::hash::Hash;
 
 const INPUT: &str = include_str!("input.txt");
 
-type Int = i64;
+type Int = usize;
 
 const EXAMPLE: &str = "
 [.##.] (3) (1,3) (2) (2,3) (0,2) (0,1) {3,5,4,7}
@@ -86,9 +86,40 @@ fn solve(part: Part, str: &str) -> Int {
             )
         })
         .collect_vec();
-    dbg!(&parsed);
+    // dbg!(&parsed);
+    // println!("{:?}", &parsed);
 
+    // println!("{:?}", &seqs);
+
+    // println!("{:?}", eval_seq(2, &vec![vec![0], vec![0, 1]]));
+    // println!("{:?}", eval_seq(2, &vec![vec![1], vec![0, 1]]));
+
+    let res_one = (1..10)
+        .flat_map(|k| parsed[0].1.iter().combinations_with_replacement(k))
+        // .collect_vec()
+        // .iter()
+        .find(|seq| eval_seq(parsed[0].0.len(), seq) == parsed[0].0)
+        .unwrap();
+    println!("{:?}", &res_one);
+    println!("{:?}", &res_one.len());
+
+    //
     0
+}
+
+fn eval_seq(num_lights: Int, seq: &Vec<&Vec<Int>>) -> Vec<bool> {
+    seq.iter()
+        .fold(vec![false; num_lights], |machine, buttons| {
+            machine
+                .iter()
+                .enumerate()
+                .map(
+                    |(light, &val)| {
+                        if buttons.contains(&light) { !val } else { val }
+                    },
+                )
+                .collect_vec()
+        })
 }
 
 #[cfg(test)]
