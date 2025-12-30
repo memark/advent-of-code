@@ -94,7 +94,8 @@ fn solve(part: Part, str: &str) -> Int {
         .map(|p| {
             (1..=MAX)
                 .flat_map(|k| p.1.iter().combinations_with_replacement(k))
-                .find(|&seq| eval_seq_for_lights(p.0.len(), &seq) == p.0)
+                // .find(|&seq| eval_seq_for_lights(p.0.len(), &seq) == p.0)
+                .find(|seq| true)
                 .unwrap()
         })
         .collect_vec();
