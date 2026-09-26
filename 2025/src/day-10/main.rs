@@ -116,7 +116,11 @@ fn eval_seq_for_lights(num_lights: Int, seq: &Vec<Vec<Int>>) -> Vec<bool> {
                 .enumerate()
                 .map(
                     |(light, &val)| {
-                        if buttons.contains(&light) { !val } else { val }
+                        if buttons.contains(&light) {
+                            !val
+                        } else {
+                            val
+                        }
                     },
                 )
                 .collect_vec()
