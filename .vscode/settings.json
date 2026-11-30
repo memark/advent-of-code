@@ -27,5 +27,10 @@
     "deno.suggest.imports.hosts": {
         "https://deno.land": true
     },
-    "rust-analyzer.showUnlinkedFileNotification": false
+    "rust-analyzer.showUnlinkedFileNotification": false,
+    "rust-analyzer.linkedProjects": [
+        "2023/Cargo.toml",
+        "2025/Cargo.toml",
+        "2026/Cargo.toml",
+    ]
 }
