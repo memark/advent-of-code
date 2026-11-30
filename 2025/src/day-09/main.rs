@@ -98,14 +98,14 @@ fn solve(part: Part, str: &str) -> Int {
                 .tuple_combinations::<(_, _)>()
                 .collect_vec();
 
-            let pairs_with_distance = pairs
+            let pairs_with_area = pairs
                 .iter()
                 .map(|(t1, t2)| ((t1, t2), t1.area_with(*t2)))
                 .sorted_by_key(|(_, area)| *area)
                 .collect_vec();
 
             // För varje par
-            let hej = pairs_with_distance
+            let hej = pairs_with_area
                 .iter()
                 .filter(|((p1, p2), _)| {
                     // Om punkter finns inne i paret => paret ogiltigt
