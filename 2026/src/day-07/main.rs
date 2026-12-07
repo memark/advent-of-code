@@ -129,69 +129,85 @@ fn solve(part: Part, str: &str) -> String {
 
     match part {
         Part::Part1 => {
-            let pos = resolve_name(&instructions, &Name("SHOVEL".into()), &[]);
+            let pos = resolve_name(&instructions, &Name("SHOVEL".into()), &[]).unwrap();
             format!("{pos}")
         }
         Part::Part2 => {
-            let pos = resolve_name(&instructions, &Name("X".into()), &[]);
+            let pos = resolve_name(&instructions, &Name("X".into()), &[]).unwrap();
             format!("{pos}")
         }
     }
 }
 
-fn resolve_name(instructions: &[Instruction], name: &Name, visited: &[Instruction]) -> Pos {
-    if let Some(preferred) = instructions
+fn resolve_name(instructions: &[Instruction], name: &Name, visited: &[Instruction]) -> Option<Pos> {
+    let preferred = instructions
         .iter()
-        .find(|i| i.locates(name) && !visited.contains(i))
-    {
-        let visited_new = visited
-            .iter()
-            .cloned()
-            .chain(iter::once(preferred.clone()))
-            .collect_vec();
-        dbg!(&name, &preferred);
-        match preferred {
-            IsAt(_, pos) => *pos,
-            IsFrom(_, diff, name1) => {
-                let p1 = resolve_name(instructions, name1, &visited_new);
-                Pos((p1.0 + diff.0), (p1.1 + diff.1))
-            }
-            IsBetween(_, name1, name2) => {
-                let p1 = resolve_name(instructions, name1, &visited_new);
-                let p2 = resolve_name(instructions, name2, &visited_new);
-                Pos((p1.0 + p2.0) / 2, (p1.1 + p2.1) / 2)
-            }
-        }
-    } else if let Some(fallback) = instructions
-        .iter()
-        .find(|i| i.mentions(name) && !visited.contains(i))
-    {
-        let visited_new = visited
-            .iter()
-            .cloned()
-            .chain(iter::once(fallback.clone()))
-            .collect_vec();
+        .filter(|i| i.locates(name) && !visited.contains(i))
+        .collect_vec();
 
+    let fallback = instructions
+        .iter()
+        .filter(|i| i.mentions(name) && !visited.contains(i))
+        .collect_vec();
+
+    if !preferred.is_empty() {
+        dbg!(&name, &preferred);
+        preferred
+            .iter()
+            .filter_map(|p| {
+                let visited_new = visited
+                    .iter()
+                    .cloned()
+                    .chain(iter::once((*p).clone()))
+                    .collect_vec();
+                Some(match p {
+                    IsAt(_, pos) => *pos,
+                    IsFrom(_, diff, name1) => {
+                        let p1 = resolve_name(instructions, name1, &visited_new)?;
+                        Pos((p1.0 + diff.0), (p1.1 + diff.1))
+                    }
+                    IsBetween(_, name1, name2) => {
+                        let p1 = resolve_name(instructions, name1, &visited_new)?;
+                        let p2 = resolve_name(instructions, name2, &visited_new)?;
+                        Pos((p1.0 + p2.0) / 2, (p1.1 + p2.1) / 2)
+                    }
+                })
+            })
+            .exactly_one()
+            .ok()
+    } else if !fallback.is_empty() {
         dbg!(&name, &fallback);
-        match fallback {
-            IsFrom(name1, diff, name2) if name == name2 => {
-                let p1 = resolve_name(instructions, name1, &visited_new);
-                Pos((p1.0 - diff.0), (p1.1 - diff.1))
-            }
-            IsBetween(name1, name2, name3) if name == name2 => {
-                let p1 = resolve_name(instructions, name1, &visited_new);
-                let p3 = resolve_name(instructions, name3, &visited_new);
-                Pos((2 * p1.0 - p3.0), (2 * p1.1 - p3.1))
-            }
-            IsBetween(name1, name2, name3) if name == name3 => {
-                let p1 = resolve_name(instructions, name1, &visited_new);
-                let p2 = resolve_name(instructions, name2, &visited_new);
-                Pos((2 * p1.0 - p2.0), (2 * p1.1 - p2.1))
-            }
-            _ => panic!(),
-        }
+        fallback
+            .iter()
+            .filter_map(|p| {
+                let visited_new = visited
+                    .iter()
+                    .cloned()
+                    .chain(iter::once((*p).clone()))
+                    .collect_vec();
+
+                Some(match p {
+                    IsFrom(name1, diff, name2) if name == name2 => {
+                        let p1 = resolve_name(instructions, name1, &visited_new)?;
+                        Pos((p1.0 - diff.0), (p1.1 - diff.1))
+                    }
+                    IsBetween(name1, name2, name3) if name == name2 => {
+                        let p1 = resolve_name(instructions, name1, &visited_new)?;
+                        let p3 = resolve_name(instructions, name3, &visited_new)?;
+                        Pos((2 * p1.0 - p3.0), (2 * p1.1 - p3.1))
+                    }
+                    IsBetween(name1, name2, name3) if name == name3 => {
+                        let p1 = resolve_name(instructions, name1, &visited_new)?;
+                        let p2 = resolve_name(instructions, name2, &visited_new)?;
+                        Pos((2 * p1.0 - p2.0), (2 * p1.1 - p2.1))
+                    }
+                    _ => panic!(),
+                })
+            })
+            .exactly_one()
+            .ok()
     } else {
-        panic!("No route found for '{}'", name.0)
+        None
     }
 }
 
