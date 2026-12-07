@@ -28,6 +28,10 @@ path = "src/day-06/main.rs"
 name = "day-06"
 
 [[bin]]
+path = "src/day-07/main.rs"
+name = "day-07"
+
+[[bin]]
 path = "src/day-10/main.rs"
 name = "day-10"
 
