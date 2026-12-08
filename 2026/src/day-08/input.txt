@@ -1,0 +1,3 @@
+Seed: cthspkfg
+Password start: 1402
+Password length: 16
