@@ -44,7 +44,7 @@ fn solve(part: Part, str: &str) -> String {
         .map(|l| l.rsplit_once(' ').unwrap().1)
         .collect_vec();
     let seed = values[0];
-    let start = values[1].parse::<Int>().unwrap();
+    let start = values[1].parse::<Int>().unwrap() + 100000000000000;
     let length = values[2].parse::<Int>().unwrap();
 
     let mut wip = seed.chars().collect_vec();
@@ -54,6 +54,10 @@ fn solve(part: Part, str: &str) -> String {
         wip.append(&mut copy);
 
         // dbg!(wip.iter().collect::<String>());
+
+        dbg!(start);
+        let wip_l = wip.len();
+        dbg!(wip_l);
 
         if wip.len() >= start + length {
             break;
