@@ -40,7 +40,9 @@ path = "src/day-11/main.rs"
 name = "day-11"
 
 [dependencies]
+cached = "4.2.0"
 itertools = "0.15.0"
+memoize = "0.6.0"
 pathfinding = "4.17.0"
 pretty_assertions = "1.4.1"
 ranges = "0.4.0"
