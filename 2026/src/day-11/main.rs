@@ -34,8 +34,8 @@ acc = acc + -359
 ";
 
 fn main() {
-    println!("Part 1: {:?}", solve(Part::Part1, INPUT));
-    // println!("Part 2: {:?}", solve(Part::Part2, INPUT));
+    // println!("Part 1: {:?}", solve(Part::Part1, INPUT));
+    println!("Part 2: {:?}", solve(Part::Part2, INPUT));
 }
 
 type Int = isize;
@@ -52,27 +52,46 @@ fn solve(part: Part, str: &str) -> Int {
     )
     .unwrap();
 
-    str.trim()
+    let program = str
+        .trim()
         .lines()
         .map(|l| r.captures(l).unwrap())
-        .fold(2026_isize, |acc, capt| {
-            match (
-                capt.name("A").map(|c| c.as_str()),
-                capt.name("B").map(|c| c.as_str()),
-                capt.name("C").map(|c| c.as_str()),
-                capt.name("D").map(|c| c.as_str()),
-                capt.name("E").map(|c| c.as_str()),
-            ) {
-                (Some(a), Some(b), Some(c), None, None) => calc_abc(acc, a, b, c),
-                (Some(a), Some(b), Some(c), Some("<"), Some(e)) if acc < e.parse().unwrap() => {
-                    calc_abc(acc, a, b, c)
-                }
-                (Some(a), Some(b), Some(c), Some(">"), Some(e)) if acc > e.parse().unwrap() => {
-                    calc_abc(acc, a, b, c)
-                }
-                _ => acc,
+        .collect_vec();
+
+    match part {
+        Part::Part1 => run_once(&program, 2026),
+        Part::Part2 =>
+        // dbg!(
+        // (0..1000 as Int)
+        {
+            (27248337 - 500000..27248337 + 500000)
+                .filter(|&n| run_once(&program, n) == 2026)
+                .collect_vec()
+                // )
+                .len() as Int
+        }
+    }
+}
+
+fn run_once(program: &Vec<regex::Captures<'_>>, start_value: Int) -> Int {
+    program.iter().fold(start_value, |acc, capt| {
+        match (
+            capt.name("A").map(|c| c.as_str()),
+            capt.name("B").map(|c| c.as_str()),
+            capt.name("C").map(|c| c.as_str()),
+            capt.name("D").map(|c| c.as_str()),
+            capt.name("E").map(|c| c.as_str()),
+        ) {
+            (Some(a), Some(b), Some(c), None, None) => calc_abc(acc, a, b, c),
+            (Some(a), Some(b), Some(c), Some("<"), Some(e)) if acc < e.parse().unwrap() => {
+                calc_abc(acc, a, b, c)
             }
-        })
+            (Some(a), Some(b), Some(c), Some(">"), Some(e)) if acc > e.parse().unwrap() => {
+                calc_abc(acc, a, b, c)
+            }
+            _ => acc,
+        }
+    })
 }
 
 fn calc_abc(acc: Int, a: &str, b: &str, c: &str) -> Int {
@@ -95,7 +114,7 @@ mod test {
     #[rstest]
     #[case::part1_example(Part::Part1, EXAMPLE, 3545)]
     #[case::part1_input(Part::Part1, INPUT, 27248337)]
-    // #[case::part2_example(Part::Part2, EXAMPLE, 11424)]
+    #[case::part2_example(Part::Part2, EXAMPLE, 40)]
     // #[case::part2_input(Part::Part2, INPUT, 591847776)]
     fn solves_correctly(#[case] part: Part, #[case] data: &str, #[case] expected: Int) {
         assert_eq!(solve(part, data), expected);
